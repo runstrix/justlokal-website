@@ -6,6 +6,7 @@ import { Reveal } from "@/components/reveal";
 import { Seo } from "@/components/seo";
 import { ArrowFillButton } from "@/components/ui/arrow-fill-button";
 import { HowItWorks } from "@/components/ui/how-it-works";
+import { NeuralCanvasHero } from "@/components/ui/neural-canvas-hero";
 import { PerspectiveGallery } from "@/components/ui/perspective-gallery";
 import { featuredDesigns } from "@/data/lanyard-designs";
 
@@ -24,7 +25,8 @@ export default function HomePage() {
       <Seo title="JustLokal — Custom Lanyard Design Catalogue" />
 
       {/* ── Hero ───────────────────────────────────────────── */}
-      <section aria-labelledby="hero-title" className="mx-auto max-w-7xl px-5 pt-14 sm:px-8 sm:pt-20 lg:px-12 lg:pt-24">
+      <NeuralCanvasHero labelledBy="hero-title">
+        <div className="mx-auto max-w-7xl px-5 pt-14 pb-24 sm:px-8 sm:pt-20 sm:pb-32 lg:px-12 lg:pt-24 lg:pb-36">
         <motion.h1
           id="hero-title"
           initial={{ opacity: 0, y: 20 }}
@@ -48,10 +50,11 @@ export default function HomePage() {
             Explore Designs
           </ArrowFillButton>
         </motion.div>
-      </section>
+        </div>
+      </NeuralCanvasHero>
 
       {/* ── How it works ──────────────────────────────────── */}
-      <HowItWorks className="pt-16 sm:pt-24 lg:pt-28" />
+      <HowItWorks className="pt-4 sm:pt-6 lg:pt-8" />
 
       {/* ── Featured designs ───────────────────────────────── */}
       {featuredDesigns.length > 0 && (

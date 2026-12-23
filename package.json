@@ -21,6 +21,7 @@
     "clsx": "^2.1.1",
     "framer-motion": "^15.0.3",
     "lucide-react": "^1.94.0",
+    "neural-canvas": "0.1.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.8",
