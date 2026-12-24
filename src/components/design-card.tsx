@@ -34,7 +34,7 @@ export function DesignCard({ design, onOpen, priority = false }: {
         />
         <span
           aria-hidden="true"
-          className="absolute right-3 bottom-3 hidden size-9 translate-y-1 place-items-center rounded-full bg-white/95 text-foreground opacity-0 transition-[opacity,transform] duration-300 group-hover:translate-y-0 group-hover:opacity-100 sm:grid"
+          className="absolute right-3 bottom-3 hidden size-9 translate-y-1 place-items-center rounded-full bg-background/95 text-foreground opacity-0 transition-[opacity,transform] duration-300 group-hover:translate-y-0 group-hover:opacity-100 sm:grid"
         >
           <Expand className="size-4" />
         </span>

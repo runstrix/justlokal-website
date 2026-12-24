@@ -36,9 +36,8 @@ export interface NeuralCanvasHeroProps {
 }
 
 const COLORS = {
-  primary: "#111111", // inner rings & particles
-  accent: "#ec2028", // JustLokal red — innermost rings
-  line: "#9a9a96", // outer contour lines
+  light: { primary: "#111111", accent: "#ec2028", line: "#9a9a96" },
+  dark: { primary: "#f2f2ef", accent: "#ec2028", line: "#5c5c58" },
 };
 
 export function NeuralCanvasHero({
@@ -54,10 +53,11 @@ export function NeuralCanvasHero({
 
   useEffect(() => {
     if (!host.current) return;
+    const dark = document.documentElement.classList.contains("dark");
     const sim = createManifoldCore(host.current, {
       mode: "manifold",
-      theme: "light",
-      colors: COLORS,
+      theme: dark ? "dark" : "light",
+      colors: dark ? COLORS.dark : COLORS.light,
       contourOpacity: intensity,
       speed,
       protectSelectors: protectKey.split(","),
@@ -71,7 +71,16 @@ export function NeuralCanvasHero({
     const fade = "linear-gradient(to bottom, transparent 0%, #000 14%, #000 62%, transparent 100%)";
     sim.canvas.style.maskImage = fade;
     sim.canvas.style.webkitMaskImage = fade;
-    return () => sim.destroy();
+    // Follow light / dark theme switches.
+    const observer = new MutationObserver(() => {
+      const d = document.documentElement.classList.contains("dark");
+      sim.setCoreOptions({ theme: d ? "dark" : "light", colors: d ? COLORS.dark : COLORS.light });
+    });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    return () => {
+      observer.disconnect();
+      sim.destroy();
+    };
   }, [intensity, speed, protectKey]);
 
   return (

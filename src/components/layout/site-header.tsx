@@ -1,6 +1,7 @@
 import { NavLink, Link } from "react-router-dom";
 
 import { Logo } from "@/components/logo";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/utils";
 
 const links = [
@@ -10,7 +11,7 @@ const links = [
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b border-transparent bg-white/90 backdrop-blur-md supports-[backdrop-filter]:bg-white/75">
+    <header className="sticky top-0 z-40 border-b border-transparent bg-background/90 backdrop-blur-md supports-[backdrop-filter]:bg-background/75">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-8 px-5 sm:gap-16 sm:h-20 sm:px-8 lg:px-12">
         <Link to="/" aria-label="JustLokal — home" className="-m-2 rounded-sm p-2">
           <Logo />
@@ -38,6 +39,7 @@ export function SiteHeader() {
             ))}
           </ul>
         </nav>
+        <ThemeToggle className="-mr-2 ml-auto" />
       </div>
     </header>
   );

@@ -146,8 +146,8 @@ export function ArrowFillButton({
     "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background",
     "transition-[scale] duration-150 active:scale-[0.98]",
     solid
-      ? "bg-foreground text-white [--fill:var(--color-brand)] [--fill-text:#fff]"
-      : "bg-transparent text-foreground ring-1 ring-foreground/20 ring-inset [--fill:var(--color-foreground)] [--fill-text:#fff]",
+      ? "bg-foreground text-background [--fill:var(--color-brand)] [--fill-text:#fff]"
+      : "bg-transparent text-foreground ring-1 ring-foreground/20 ring-inset [--fill:var(--color-foreground)] [--fill-text:var(--color-background)]",
     className,
   );
 

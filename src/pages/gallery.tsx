@@ -77,7 +77,7 @@ export default function GalleryPage() {
         </Reveal>
 
         {/* Filters */}
-        <div className="relative z-30 -mx-5 mt-12 sm:sticky bg-white/90 px-5 py-3 backdrop-blur-md supports-[backdrop-filter]:bg-white/75 sm:top-20 sm:-mx-8 sm:mt-16 sm:px-8 lg:-mx-12 lg:px-12">
+        <div className="relative z-30 -mx-5 mt-12 sm:sticky bg-background/90 px-5 py-3 backdrop-blur-md supports-[backdrop-filter]:bg-background/75 sm:top-20 sm:-mx-8 sm:mt-16 sm:px-8 lg:-mx-12 lg:px-12">
           <div className="flex items-center justify-between gap-6">
             <div
               role="group"
@@ -94,7 +94,7 @@ export default function GalleryPage() {
                     onClick={() => update({ category: f.value === "All" ? null : f.value.toLowerCase(), design: null })}
                     className={cn(
                       "relative inline-flex h-10 shrink-0 items-center gap-2 rounded-full px-3.5 sm:px-4 text-sm font-semibold outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-ring",
-                      active ? "text-white" : "text-muted-foreground hover:text-foreground",
+                      active ? "text-background" : "text-muted-foreground hover:text-foreground",
                     )}
                   >
                     {active && (
@@ -105,7 +105,7 @@ export default function GalleryPage() {
                       />
                     )}
                     <span className="relative">{f.label}</span>
-                    <span className={cn("relative text-xs tabular-nums", active ? "text-white/60" : "text-foreground/35")}>
+                    <span className={cn("relative text-xs tabular-nums", active ? "text-background/60" : "text-foreground/35")}>
                       {f.count}
                     </span>
                   </button>

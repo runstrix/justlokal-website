@@ -27,6 +27,24 @@
   --radius: 0.375rem;
 }
 
+/* Dark theme — same layout and brand red, inverted neutrals. */
+.dark {
+  color-scheme: dark;
+  --background: #0c0c0c;
+  --foreground: #f2f2ef;
+  --surface: #151515;
+  --muted: #151515;
+  --muted-foreground: #9b9b96;
+  --border: #262626;
+  --input: #262626;
+  --primary: #f2f2ef;
+  --primary-foreground: #0c0c0c;
+  --secondary: #151515;
+  --secondary-foreground: #f2f2ef;
+  --accent: #151515;
+  --accent-foreground: #f2f2ef;
+}
+
 @theme inline {
   --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
 
