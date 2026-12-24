@@ -1,7 +1,6 @@
 import { NavLink, Link } from "react-router-dom";
 
 import { Logo } from "@/components/logo";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/utils";
 
 const links = [
@@ -39,7 +38,6 @@ export function SiteHeader() {
             ))}
           </ul>
         </nav>
-        <ThemeToggle className="-mr-2 ml-auto" />
       </div>
     </header>
   );
