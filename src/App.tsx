@@ -1,5 +1,6 @@
 import { BrowserRouter, HashRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
+import { Analytics } from "@vercel/analytics/react";
 
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -52,6 +53,8 @@ export default function App() {
           <AnimatedRoutes />
           <SiteFooter />
         </div>
+        {/* Visitor counts — view them in Vercel → Project → Analytics */}
+        <Analytics />
       </Router>
     </MotionConfig>
   );

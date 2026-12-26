@@ -1,3 +1,3 @@
 {
-  "rewrites": [{ "source": "/((?!designs/|logo/|assets/).*)", "destination": "/index.html" }]
+  "rewrites": [{ "source": "/((?!designs/|logo/|assets/|_vercel/).*)", "destination": "/index.html" }]
 }
