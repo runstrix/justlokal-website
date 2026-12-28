@@ -260,7 +260,7 @@ export const lanyardDesigns: LanyardDesign[] = [
     id: "JL-32",
     name: "Midnight Racer",
     category: "Corporate",
-    image: "/designs/JL-32-v2.jpg",
+    image: "/designs/JL-32-v3.jpg",
     featured: false,
   },
 ];
