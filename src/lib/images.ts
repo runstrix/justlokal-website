@@ -7,6 +7,7 @@ type Width = (typeof WIDTHS)[number];
 
 /** Prefix a /public path with the app's base URL (supports sub-folder hosting). */
 export function asset(path: string) {
+  if (/^https?:\/\//.test(path)) return path; // uploaded designs live in Vercel Blob
   const base = import.meta.env.BASE_URL.replace(/\/$/, "");
   return `${base}${path.startsWith("/") ? path : `/${path}`}`;
 }

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 
 import { DesignLightbox } from "@/components/design-lightbox";
@@ -8,12 +8,14 @@ import { ArrowFillButton } from "@/components/ui/arrow-fill-button";
 import { HowItWorks } from "@/components/ui/how-it-works";
 import { NeuralCanvasHero } from "@/components/ui/neural-canvas-hero";
 import { PerspectiveGallery } from "@/components/ui/perspective-gallery";
-import { featuredDesigns } from "@/data/lanyard-designs";
+import { useDesigns } from "@/data/use-designs";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
 export default function HomePage() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const designs = useDesigns();
+  const featuredDesigns = useMemo(() => designs.filter((d) => d.featured), [designs]);
 
   const scrollToFeatured = () => {
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;

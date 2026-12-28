@@ -19,6 +19,8 @@
     "@radix-ui/react-dialog": "^1.3.6",
     "@radix-ui/react-slot": "^1.5.4",
     "@vercel/analytics": "2.0.1",
+    "@vercel/blob": "^3.0.1",
+    "@vercel/oidc": "^6.0.8",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "framer-motion": "^15.0.3",
@@ -27,6 +29,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.8",
+    "sharp": "^0.35.6",
     "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
@@ -36,7 +39,6 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "oxlint": "^1.97.0",
-    "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
     "typescript": "~7.0.2",
     "vite": "^8.4.3"

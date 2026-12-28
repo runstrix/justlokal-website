@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { Check, ImagePlus, Loader2, LogOut, RotateCcw, X } from "lucide-react";
 
-import { categories, lanyardDesigns } from "@/data/lanyard-designs";
+import { categories, type LanyardCategory } from "@/data/lanyard-designs";
+import { addUploadedDesign, staticMaxId } from "@/data/use-designs";
 import { cn } from "@/lib/utils";
 
 /**
@@ -22,7 +23,8 @@ interface UploadResult {
   name: string;
   category: string;
   featured: boolean;
-  autoBy: "claude" | "default" | null;
+  autoBy: "ai" | "default" | null;
+  image?: string;
   commitUrl?: string;
 }
 
@@ -54,7 +56,7 @@ async function callUpload(payload: Record<string, unknown>) {
     await new Promise((r) => setTimeout(r, 900));
     if (payload.password !== "demo") return { ok: false, status: 401, data: { error: "Kata laluan salah. (Preview: guna “demo”)" } };
     if (!("image" in payload)) return { ok: true, status: 200, data: { ok: true } };
-    const nextNum = Math.max(...lanyardDesigns.map((d) => Number(d.id.slice(3)))) + 1;
+    const nextNum = staticMaxId + 1;
     const id = `JL-${String(nextNum).padStart(2, "0")}`;
     return {
       ok: true,
@@ -64,7 +66,7 @@ async function callUpload(payload: Record<string, unknown>) {
         name: (payload.name as string) || "Rose Meridian",
         category: (payload.category as string) || "Batik",
         featured: payload.featured,
-        autoBy: payload.name && payload.category ? null : "claude",
+        autoBy: payload.name && payload.category ? null : "ai",
       },
     };
   }
@@ -249,13 +251,25 @@ function UploadForm({ password, onUnauthorized }: { password: string; onUnauthor
     setError("");
     try {
       const image = await toJpegBase64(file);
-      const r = await callUpload({ password, image, name: name.trim(), category, featured });
+      const r = await callUpload({ password, image, name: name.trim(), category, featured, staticMax: staticMaxId });
       if (r.status === 401) {
         onUnauthorized();
         return;
       }
       if (!r.ok) setError(r.data.error ?? "Upload gagal.");
-      else setResult(r.data as UploadResult);
+      else {
+        const done = r.data as UploadResult;
+        setResult(done);
+        if (done.image) {
+          addUploadedDesign({
+            id: done.id,
+            name: done.name,
+            category: done.category as LanyardCategory,
+            image: done.image,
+            featured: done.featured,
+          });
+        }
+      }
     } catch (err) {
       setError(err instanceof Error && err.message ? err.message : "Upload gagal. Cuba lagi.");
     } finally {
@@ -287,7 +301,7 @@ function UploadForm({ password, onUnauthorized }: { password: string; onUnauthor
         </div>
         {result.autoBy && (
           <p className="mt-6 text-sm text-muted-foreground">
-            {result.autoBy === "claude"
+            {result.autoBy === "ai"
               ? "Nama / kategori yang kosong dipilih secara automatik berdasarkan gambar."
               : "Nama / kategori yang kosong diisi dengan nilai lalai. Boleh tukar kemudian."}
           </p>
@@ -295,7 +309,7 @@ function UploadForm({ password, onUnauthorized }: { password: string; onUnauthor
         <p className="mt-3 text-sm text-muted-foreground">
           {DEMO
             ? "Ini preview sahaja — tiada apa yang dihantar."
-            : "Laman web akan dikemas kini sendiri dalam lebih kurang 1–2 minit."}
+            : "Design ini dah ada di gallery. Pelawat lain akan nampak dalam masa kira-kira satu minit."}
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <button type="button" onClick={reset} className={primaryBtn}>

@@ -6,7 +6,8 @@ import { DesignCard } from "@/components/design-card";
 import { DesignLightbox } from "@/components/design-lightbox";
 import { Reveal } from "@/components/reveal";
 import { Seo } from "@/components/seo";
-import { categories, lanyardDesigns, type LanyardCategory } from "@/data/lanyard-designs";
+import { categories, type LanyardCategory } from "@/data/lanyard-designs";
+import { useDesigns } from "@/data/use-designs";
 import { cn } from "@/lib/utils";
 
 type Filter = "All" | LanyardCategory;
@@ -15,6 +16,7 @@ const ease = [0.22, 1, 0.36, 1] as const;
 
 export default function GalleryPage() {
   const [params, setParams] = useSearchParams();
+  const lanyardDesigns = useDesigns();
 
   // Filter and open design live in the URL, so they can be shared and survive refresh.
   const rawCategory = params.get("category");
@@ -23,7 +25,7 @@ export default function GalleryPage() {
 
   const visible = useMemo(
     () => (filter === "All" ? lanyardDesigns : lanyardDesigns.filter((d) => d.category === filter)),
-    [filter],
+    [filter, lanyardDesigns],
   );
 
   const openId = params.get("design");
