@@ -13,13 +13,11 @@
  *   - Storage → Create → Blob (Public), connected to this project.
  *     That adds the Blob credentials automatically.
  *   - Environment variable ADMIN_PASSWORD.
- * Optional auto-naming: uses Vercel AI Gateway through the project's own
- * OIDC sign-in (no key to copy). ANTHROPIC_API_KEY, if set, is used instead.
+ * Names / categories left blank get a default ("Design JL-NN", Corporate).
+ * Rename later in src/data/design-overrides.ts (no Blob access needed).
  */
 import { createHash, timingSafeEqual } from "node:crypto";
-import Anthropic from "@anthropic-ai/sdk";
 import { get, put } from "@vercel/blob";
-import { getVercelOidcToken } from "@vercel/oidc";
 import sharp from "sharp";
 
 export const CATEGORIES = ["Corporate", "Batik", "Minimalist"] as const;
@@ -62,20 +60,6 @@ export function cleanName(raw: unknown): string {
   );
 }
 
-/** Pull {"name": ..., "category": ...} out of a model reply, tolerating extra text. */
-export function parseSuggestion(text: string): { name: string; category: string } | null {
-  const m = text.match(/\{[\s\S]*\}/);
-  if (!m) return null;
-  try {
-    const parsed = JSON.parse(m[0]) as { name?: unknown; category?: unknown };
-    const name = cleanName(parsed.name);
-    const category = CATEGORIES.find((c) => c.toLowerCase() === String(parsed.category).toLowerCase()) ?? "";
-    return name && category ? { name, category } : null;
-  } catch {
-    return null;
-  }
-}
-
 export function isJpeg(buf: Buffer) {
   return buf.length > 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
 }
@@ -84,51 +68,6 @@ function safeEqual(a: string, b: string) {
   const ha = createHash("sha256").update(a).digest();
   const hb = createHash("sha256").update(b).digest();
   return timingSafeEqual(ha, hb);
-}
-
-// ───────────────────────── auto name + category ─────────────────────────
-
-const NAMING_PROMPT =
-  "This is a custom lanyard strap design for a Malaysian lanyard catalogue. " +
-  "Ignore the soft gradient background, the 'designed by justlokal' text and the printed code label; look only at the strap's colours and pattern.\n" +
-  'Give it a short, elegant English display name of exactly 2 words (like "Crimson Cobalt", "Forest Chevron", "Midnight Racer") ' +
-  "and pick the best category:\n" +
-  "- Batik: batik, songket, floral or traditional Malaysian motifs\n" +
-  "- Corporate: bold stripes, chevrons, geometric or sporty brand-style patterns\n" +
-  "- Minimalist: mostly plain, one or two colours, very little pattern\n" +
-  'Reply with only JSON: {"name": "...", "category": "Batik" | "Corporate" | "Minimalist"}';
-
-async function suggestName(imageBase64: string): Promise<{ name: string; category: string } | null> {
-  try {
-    const direct = Boolean(process.env.ANTHROPIC_API_KEY);
-    const client = direct
-      ? new Anthropic({ timeout: 25_000, maxRetries: 1 })
-      : new Anthropic({
-          apiKey: await getVercelOidcToken(),
-          baseURL: "https://ai-gateway.vercel.sh",
-          timeout: 25_000,
-          maxRetries: 1,
-        });
-    const response = await client.messages.create({
-      model: direct ? "claude-opus-5-6" : "anthropic/claude-opus-5-6",
-      max_tokens: 2000,
-      messages: [
-        {
-          role: "user",
-          content: [
-            { type: "image", source: { type: "base64", media_type: "image/jpeg", data: imageBase64 } },
-            { type: "text", text: NAMING_PROMPT },
-          ],
-        },
-      ],
-    });
-    if (response.stop_reason !== "end_turn") return null;
-    const text = response.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
-    return parseSuggestion(text);
-  } catch (err) {
-    console.error("[upload] auto-naming unavailable:", err instanceof Error ? err.message : err);
-    return null;
-  }
 }
 
 // ───────────────────────── Blob catalogue ─────────────────────────
@@ -199,15 +138,11 @@ export default async function handler(req: Req, res: Res) {
       staticMax,
     );
 
-    let name = cleanName(body.name);
-    let category: string = CATEGORIES.find((c) => c === body.category) ?? "";
-    let autoBy: "ai" | "default" | null = null;
-    if (!name || !category) {
-      const suggestion = await suggestName(imageBase64);
-      autoBy = suggestion ? "ai" : "default";
-      if (!name) name = suggestion?.name ?? `Design ${id}`;
-      if (!category) category = suggestion?.category ?? "Corporate";
-    }
+    const givenName = cleanName(body.name);
+    const givenCategory = CATEGORIES.find((c) => c === body.category);
+    const name = givenName || `Design ${id}`;
+    const category: string = givenCategory ?? "Corporate";
+    const autoBy = givenName && givenCategory ? null : "default";
 
     // Original + web-optimised copies, same layout as /public/designs.
     const original = await put(`designs/${id}.jpg`, imageBuf, { access: "public", contentType: "image/jpeg" });

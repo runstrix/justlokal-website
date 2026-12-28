@@ -23,7 +23,7 @@ interface UploadResult {
   name: string;
   category: string;
   featured: boolean;
-  autoBy: "ai" | "default" | null;
+  autoBy: "default" | null;
   image?: string;
   commitUrl?: string;
 }
@@ -63,10 +63,10 @@ async function callUpload(payload: Record<string, unknown>) {
       status: 200,
       data: {
         id,
-        name: (payload.name as string) || "Rose Meridian",
-        category: (payload.category as string) || "Batik",
+        name: (payload.name as string) || `Design ${id}`,
+        category: (payload.category as string) || "Corporate",
         featured: payload.featured,
-        autoBy: payload.name && payload.category ? null : "ai",
+        autoBy: payload.name && payload.category ? null : "default",
       },
     };
   }
@@ -301,9 +301,8 @@ function UploadForm({ password, onUnauthorized }: { password: string; onUnauthor
         </div>
         {result.autoBy && (
           <p className="mt-6 text-sm text-muted-foreground">
-            {result.autoBy === "ai"
-              ? "Nama / kategori yang kosong dipilih secara automatik berdasarkan gambar."
-              : "Nama / kategori yang kosong diisi dengan nilai lalai. Boleh tukar kemudian."}
+            Nama / kategori yang kosong diisi dengan nilai sementara. Minta Claude tukar bila-bila masa —
+            sebut kod {result.id} dan hantar gambarnya.
           </p>
         )}
         <p className="mt-3 text-sm text-muted-foreground">
@@ -409,7 +408,7 @@ function UploadForm({ password, onUnauthorized }: { password: string; onUnauthor
           maxLength={40}
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Kosongkan, saya pilihkan"
+          placeholder="Boleh kosongkan dan tukar kemudian"
           className={cn(inputBase, "mt-3")}
         />
       </div>

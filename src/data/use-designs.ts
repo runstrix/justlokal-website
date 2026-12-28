@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 
+import { designOverrides } from "@/data/design-overrides";
 import { categories, lanyardDesigns, type LanyardCategory, type LanyardDesign } from "@/data/lanyard-designs";
 
 /**
@@ -21,12 +22,14 @@ function toDesign(raw: unknown): LanyardDesign | null {
   if (typeof r.name !== "string" || !r.name.trim()) return null;
   if (!categories.includes(r.category as LanyardCategory)) return null;
   if (typeof r.image !== "string" || !BLOB_IMAGE.test(r.image)) return null;
+  const fix = designOverrides[r.id] ?? {};
+  if (fix.hidden) return null;
   return {
     id: r.id,
-    name: r.name.slice(0, 60),
-    category: r.category as LanyardCategory,
+    name: fix.name ?? r.name.slice(0, 60),
+    category: fix.category ?? (r.category as LanyardCategory),
     image: r.image,
-    featured: r.featured === true,
+    featured: fix.featured ?? r.featured === true,
   };
 }
 
@@ -39,7 +42,8 @@ function setUploaded(list: LanyardDesign[]) {
 
 /** Add a just-uploaded design straight away (the /admin page uses this). */
 export function addUploadedDesign(design: LanyardDesign) {
-  if (!uploaded.some((d) => d.id === design.id)) setUploaded([...uploaded, design]);
+  const d = toDesign(design);
+  if (d && !uploaded.some((u) => u.id === d.id)) setUploaded([...uploaded, d]);
 }
 
 let started = false;
