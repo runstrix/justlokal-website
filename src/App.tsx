@@ -6,6 +6,7 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import GalleryPage from "@/pages/gallery";
 import HomePage from "@/pages/home";
+import AdminPage from "@/pages/admin";
 
 // Hash routing is only used for static previews (VITE_ROUTER=hash). Production uses clean URLs.
 const Router = import.meta.env.VITE_ROUTER === "hash" ? HashRouter : BrowserRouter;
@@ -27,6 +28,7 @@ function AnimatedRoutes() {
         <Routes location={location}>
           <Route path="/" element={<HomePage />} />
           <Route path="/gallery" element={<GalleryPage />} />
+          <Route path="/admin" element={<AdminPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </motion.main>
