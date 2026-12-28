@@ -256,6 +256,13 @@ export const lanyardDesigns: LanyardDesign[] = [
     image: "/designs/JL-31.jpg",
     featured: false,
   },
+  {
+    id: "JL-32",
+    name: "Midnight Racer",
+    category: "Corporate",
+    image: "/designs/JL-32.jpg",
+    featured: false,
+  },
 ];
 
 export const featuredDesigns = lanyardDesigns.filter((d) => d.featured);
