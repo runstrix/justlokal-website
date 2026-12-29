@@ -263,6 +263,41 @@ export const lanyardDesigns: LanyardDesign[] = [
     image: "/designs/JL-32-v3.jpg",
     featured: false,
   },
+  {
+    id: "JL-33",
+    name: "Cobalt Chevron",
+    category: "Corporate",
+    image: "/designs/JL-33.jpg",
+    featured: false,
+  },
+  {
+    id: "JL-34",
+    name: "Maroon Arc",
+    category: "Minimalist",
+    image: "/designs/JL-34.jpg",
+    featured: false,
+  },
+  {
+    id: "JL-35",
+    name: "Onyx Gold",
+    category: "Minimalist",
+    image: "/designs/JL-35.jpg",
+    featured: false,
+  },
+  {
+    id: "JL-36",
+    name: "Ivory Honeycomb",
+    category: "Corporate",
+    image: "/designs/JL-36.jpg",
+    featured: false,
+  },
+  {
+    id: "JL-37",
+    name: "Indigo Orbit",
+    category: "Corporate",
+    image: "/designs/JL-37.jpg",
+    featured: false,
+  },
 ];
 
 export const featuredDesigns = lanyardDesigns.filter((d) => d.featured);
