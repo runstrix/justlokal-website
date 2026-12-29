@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { Reorder, useDragControls } from "framer-motion";
-import { ArrowDown, ArrowUp, Check, GripVertical, Loader2, LogOut, Plus, Star, Trash2 } from "lucide-react";
+import * as Dialog from "@radix-ui/react-dialog";
+import { ArrowDown, ArrowUp, Check, GripVertical, Loader2, LogOut, Plus, Star, Trash2, X } from "lucide-react";
 
 import { applySettings, currentSettings, setCatalogSettings, type CatalogSettings } from "@/data/catalog";
 import { lanyardDesigns } from "@/data/lanyard-designs";
@@ -58,7 +59,7 @@ async function callCatalog(payload: Record<string, unknown>) {
   if (DEMO) {
     await new Promise((r) => setTimeout(r, 600));
     if (payload.password !== "demo")
-      return { ok: false, status: 401, data: { error: "Kata laluan salah. (Preview: guna “demo”)" } };
+      return { ok: false, status: 401, data: { error: "Wrong password. (Preview: use “demo”)" } };
     return { ok: true, status: 200, data: { ok: true, settings: (payload.settings as CatalogSettings) ?? currentSettings() } };
   }
   const res = await fetch("/api/catalog", {
@@ -66,7 +67,7 @@ async function callCatalog(payload: Record<string, unknown>) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
-  const data = await res.json().catch(() => ({ error: "Ralat pelayan." }));
+  const data = await res.json().catch(() => ({ error: "Server error." }));
   return { ok: res.ok, status: res.status, data };
 }
 
@@ -125,13 +126,13 @@ export default function AdminPage() {
             Admin
           </p>
           <h1 id="admin-title" className="mt-5 text-[clamp(2rem,5vw,3.25rem)] leading-[1.05] font-semibold tracking-[-0.04em]">
-            Urus gallery
+            Manage gallery
           </h1>
         </div>
         {saved && (
           <button type="button" onClick={logout} className="mt-1 inline-flex h-10 shrink-0 items-center gap-2 rounded-[3px] px-3 text-sm font-semibold whitespace-nowrap text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
             <LogOut className="size-4" aria-hidden="true" />
-            Log keluar
+            Log out
           </button>
         )}
       </div>
@@ -177,9 +178,9 @@ function LoginForm({
     try {
       const r = await callCatalog({ password });
       if (r.ok) onSuccess(r.data.settings ?? {});
-      else setError(r.data.error ?? "Tidak berjaya.");
+      else setError(r.data.error ?? "Could not sign in.");
     } catch {
-      setError("Tiada sambungan. Cuba lagi.");
+      setError("No connection. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -188,7 +189,7 @@ function LoginForm({
   return (
     <form onSubmit={submit} className="mt-12 max-w-md border-t border-border pt-10">
       <label htmlFor="admin-pass" className={fieldLabel}>
-        Kata laluan
+        Password
       </label>
       <input
         id="admin-pass"
@@ -208,7 +209,7 @@ function LoginForm({
       )}
       <button type="submit" disabled={busy || !password} className={cn(primaryBtn, "mt-6 h-12 w-full sm:w-auto")}>
         {busy && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
-        Masuk
+        Sign in
       </button>
     </form>
   );
@@ -233,6 +234,7 @@ function Manager({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [justSaved, setJustSaved] = useState(false);
+  const [zoom, setZoom] = useState<Row | null>(null);
 
   const dirty = JSON.stringify(draft) !== JSON.stringify(initial);
 
@@ -260,7 +262,7 @@ function Manager({
     const name = newCat.replace(/\s+/g, " ").trim().slice(0, 40);
     if (!name) return;
     if (name.toLowerCase() === "all" || draft.categories.some((c) => c.toLowerCase() === name.toLowerCase())) {
-      setCatError(`"${name}" sudah ada.`);
+      setCatError(`"${name}" already exists.`);
       return;
     }
     setCatError("");
@@ -310,13 +312,13 @@ function Manager({
 
   // ── save ──
   const problems = [
-    ...draft.categories.filter((c) => !c.trim()).map(() => "Ada kategori tanpa nama."),
+    ...draft.categories.filter((c) => !c.trim()).map(() => "A category has no name."),
     ...draft.categories
       .filter((c, i) => draft.categories.findIndex((x) => x.trim().toLowerCase() === c.trim().toLowerCase()) !== i)
-      .map((c) => `Kategori "${c.trim()}" berulang.`),
-    ...draft.categories.filter((c) => c.trim().toLowerCase() === "all").map(() => 'Nama kategori "All" tidak dibenarkan.'),
-    ...draft.rows.filter((r) => !r.name.trim()).map((r) => `${r.id} tiada nama.`),
-    ...draft.rows.filter((r) => !draft.categories.includes(r.category)).map((r) => `${r.id} belum ada kategori.`),
+      .map((c) => `Category "${c.trim()}" is listed twice.`),
+    ...draft.categories.filter((c) => c.trim().toLowerCase() === "all").map(() => '"All" can\'t be used as a category name.'),
+    ...draft.rows.filter((r) => !r.name.trim()).map((r) => `${r.id} has no name.`),
+    ...draft.rows.filter((r) => !draft.categories.includes(r.category)).map((r) => `${r.id} needs a category.`),
   ];
 
   const save = async () => {
@@ -333,14 +335,14 @@ function Manager({
       });
       const r = await callCatalog({ password, settings });
       if (r.status === 401) return onUnauthorized();
-      if (!r.ok) return setError(r.data.error ?? "Gagal simpan.");
+      if (!r.ok) return setError(r.data.error ?? "Could not save.");
       const savedSettings = r.data.settings as CatalogSettings;
       setCatalogSettings(savedSettings);
       onSaved(savedSettings);
       setDraft(draftFrom(savedSettings));
       setJustSaved(true);
     } catch {
-      setError("Tiada sambungan. Cuba lagi.");
+      setError("No connection. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -351,9 +353,9 @@ function Manager({
       {/* Categories */}
       <section aria-labelledby="cat-title">
         <h2 id="cat-title" className="text-xl font-semibold tracking-[-0.02em]">
-          Kategori
+          Categories
         </h2>
-        <p className="mt-2 text-sm text-muted-foreground">Susunan di sini ialah susunan butang tapis di gallery.</p>
+        <p className="mt-2 text-sm text-muted-foreground">This order is the order of the filter buttons in the gallery.</p>
 
         <ul className="mt-6 divide-y divide-border border-y border-border">
           {draft.categories.map((c, i) => {
@@ -361,18 +363,18 @@ function Manager({
             return (
               <li key={i} className="flex items-center gap-2 py-2.5">
                 <input
-                  aria-label={`Nama kategori ${i + 1}`}
+                  aria-label={`Category name ${i + 1}`}
                   value={c}
                   onChange={(e) => renameCategory(i, e.target.value)}
                   className={cn(inputBase, "flex-1")}
                 />
-                <span className="w-16 shrink-0 text-right text-sm text-muted-foreground tabular-nums">{n} design</span>
-                <button type="button" aria-label="Naik" disabled={i === 0} onClick={() => moveCategory(i, -1)} className={iconBtn}>
+                <span className="w-[4.5rem] shrink-0 text-right text-sm text-muted-foreground tabular-nums">{n} {n === 1 ? "design" : "designs"}</span>
+                <button type="button" aria-label="Move up" disabled={i === 0} onClick={() => moveCategory(i, -1)} className={iconBtn}>
                   <ArrowUp className="size-4" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
-                  aria-label="Turun"
+                  aria-label="Move down"
                   disabled={i === draft.categories.length - 1}
                   onClick={() => moveCategory(i, 1)}
                   className={iconBtn}
@@ -381,8 +383,8 @@ function Manager({
                 </button>
                 <button
                   type="button"
-                  aria-label={`Padam kategori ${c}`}
-                  title={n ? "Pindahkan design ke kategori lain dahulu" : "Padam"}
+                  aria-label={`Delete category ${c}`}
+                  title={n ? "Move its designs to another category first" : "Delete"}
                   disabled={n > 0 || draft.categories.length === 1}
                   onClick={() => deleteCategory(i)}
                   className={cn(iconBtn, "hover:text-brand")}
@@ -396,16 +398,16 @@ function Manager({
 
         <form onSubmit={addCategory} className="mt-4 flex gap-2">
           <input
-            aria-label="Nama kategori baru"
+            aria-label="New category name"
             value={newCat}
             onChange={(e) => setNewCat(e.target.value)}
-            placeholder="Kategori baru, contoh: Sukan"
+            placeholder="New category, e.g. Sports"
             maxLength={40}
             className={cn(inputBase, "flex-1")}
           />
           <button type="submit" disabled={!newCat.trim()} className={ghostBtn}>
             <Plus className="size-4" aria-hidden="true" />
-            Tambah
+            Add
           </button>
         </form>
         {catError && (
@@ -413,20 +415,21 @@ function Manager({
             {catError}
           </p>
         )}
-        <p className="mt-3 text-sm text-muted-foreground">Kategori hanya boleh dipadam bila tiada design di dalamnya.</p>
+        <p className="mt-3 text-sm text-muted-foreground">A category can only be deleted when it has no designs.</p>
       </section>
 
       {/* Designs */}
       <section aria-labelledby="designs-title">
         <h2 id="designs-title" className="text-xl font-semibold tracking-[-0.02em]">
-          Design
+          Designs
         </h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          Tukar nama dan kategori, tandakan <Star className="inline size-3.5 -translate-y-px" aria-label="bintang" /> untuk
-          homepage, dan guna anak panah (atau seret, di komputer) untuk menyusun.
+          Edit names and categories, tap <Star className="inline size-3.5 -translate-y-px" aria-label="star" /> to show a
+          design on the homepage, and use the arrows (or drag, on a computer) to change the order. Tap a picture to view it
+          larger.
         </p>
 
-        <div role="group" aria-label="Tapis ikut kategori" className="mt-6 flex flex-wrap gap-1.5">
+        <div role="group" aria-label="Filter by category" className="mt-6 flex flex-wrap gap-1.5">
           {["All", ...draft.categories].map((c) => {
             const active = filter === c;
             const n = c === "All" ? draft.rows.length : (counts.get(c) ?? 0);
@@ -441,7 +444,7 @@ function Manager({
                   active ? "bg-foreground text-background" : "text-muted-foreground ring-1 ring-border ring-inset hover:text-foreground",
                 )}
               >
-                {c === "All" ? "Semua" : c || "(tanpa nama)"}
+                {c === "All" ? "All" : c || "(no name)"}
                 <span className={cn("text-xs tabular-nums", active ? "text-background/60" : "text-foreground/35")}>{n}</span>
               </button>
             );
@@ -450,7 +453,7 @@ function Manager({
 
         {visible.length === 0 ? (
           <p className="mt-8 border-y border-border py-10 text-center text-sm text-muted-foreground">
-            Tiada design dalam kategori ini lagi. Pindahkan design ke sini dari tab “Semua”.
+            No designs in this category yet. Move designs here from the “All” tab.
           </p>
         ) : (
           <Reorder.Group axis="y" values={visible} onReorder={reorderVisible} className="mt-6 divide-y divide-border border-y border-border">
@@ -463,11 +466,14 @@ function Manager({
                 categories={draft.categories}
                 onEdit={(patch) => editRow(r.id, patch)}
                 onMove={(dir) => moveRow(i, dir)}
+                onZoom={() => setZoom(r)}
               />
             ))}
           </Reorder.Group>
         )}
       </section>
+
+      <ImagePreview row={zoom} onClose={() => setZoom(null)} />
 
       {/* Save bar */}
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/90 backdrop-blur-md supports-[backdrop-filter]:bg-background/75">
@@ -478,13 +484,13 @@ function Manager({
             ) : justSaved ? (
               <span className="inline-flex items-center gap-2 font-medium">
                 <Check className="size-4 text-brand" aria-hidden="true" />
-                {DEMO ? "Disimpan (preview sahaja)." : "Disimpan. Pelawat nampak dalam ~1 minit."}
+                {DEMO ? "Saved (preview only)." : "Saved. Visitors will see it within about a minute."}
               </span>
             ) : dirty ? (
-              <span className="text-muted-foreground">Ada perubahan belum disimpan.</span>
+              <span className="text-muted-foreground">You have unsaved changes.</span>
             ) : (
               <span className="text-muted-foreground">
-                Tiada perubahan. <Link to="/gallery" className="underline underline-offset-4 hover:text-foreground">Lihat gallery</Link>
+                No changes. <Link to="/gallery" className="underline underline-offset-4 hover:text-foreground">View gallery</Link>
               </span>
             )}
           </p>
@@ -498,11 +504,11 @@ function Manager({
               }}
               className={ghostBtn}
             >
-              Batal
+              Cancel
             </button>
             <button type="button" disabled={!dirty || busy} onClick={save} className={primaryBtn}>
               {busy && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
-              Simpan
+              Save
             </button>
           </div>
         </div>
@@ -518,6 +524,7 @@ function DesignRow({
   categories,
   onEdit,
   onMove,
+  onZoom,
 }: {
   row: Row;
   index: number;
@@ -525,6 +532,7 @@ function DesignRow({
   categories: string[];
   onEdit: (patch: Partial<Row>) => void;
   onMove: (dir: -1 | 1) => void;
+  onZoom: () => void;
 }) {
   const controls = useDragControls();
   const img = designImage(row.image, 480);
@@ -534,26 +542,33 @@ function DesignRow({
       <div className="flex items-center gap-3 py-3">
         <button
           type="button"
-          aria-label={`Seret untuk susun ${row.id}`}
+          aria-label={`Drag to reorder ${row.id}`}
           onPointerDown={(e) => controls.start(e)}
           className={cn(iconBtn, "hidden cursor-grab touch-none active:cursor-grabbing sm:grid")}
         >
           <GripVertical className="size-4" aria-hidden="true" />
         </button>
-        <img
-          src={img.src}
-          srcSet={img.srcSet}
-          sizes="64px"
-          alt=""
-          loading="lazy"
-          className="size-14 shrink-0 rounded-[3px] object-cover sm:size-16"
-        />
+        <button
+          type="button"
+          onClick={onZoom}
+          aria-label={`View ${row.id} larger`}
+          className="group relative shrink-0 cursor-zoom-in overflow-hidden rounded-[3px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <img
+            src={img.src}
+            srcSet={img.srcSet}
+            sizes="80px"
+            alt=""
+            loading="lazy"
+            className="size-16 object-cover transition-transform duration-300 group-hover:scale-105 sm:size-20"
+          />
+        </button>
         <div className="grid min-w-0 flex-1 gap-2 sm:grid-cols-[1fr_11rem]">
           <span className="text-xs font-semibold text-muted-foreground tabular-nums sm:hidden">{row.id}</span>
           <div className="flex min-w-0 items-center gap-2">
             <span className="hidden w-11 shrink-0 text-xs font-semibold text-muted-foreground tabular-nums sm:block">{row.id}</span>
             <input
-              aria-label={`Nama ${row.id}`}
+              aria-label={`Name of ${row.id}`}
               value={row.name}
               maxLength={40}
               onChange={(e) => onEdit({ name: e.target.value })}
@@ -561,22 +576,22 @@ function DesignRow({
             />
           </div>
           <select
-            aria-label={`Kategori ${row.id}`}
+            aria-label={`Category of ${row.id}`}
             value={missing ? "" : row.category}
             onChange={(e) => onEdit({ category: e.target.value })}
             className={cn(inputBase, "pr-2", missing && "border-brand text-brand")}
           >
-            {missing && <option value="">Pilih kategori…</option>}
+            {missing && <option value="">Choose a category…</option>}
             {categories.map((c, i) => (
               <option key={i} value={c}>
-                {c || "(tanpa nama)"}
+                {c || "(no name)"}
               </option>
             ))}
           </select>
         </div>
         <button
           type="button"
-          aria-label={row.featured ? `Buang ${row.id} dari homepage` : `Tunjuk ${row.id} di homepage`}
+          aria-label={row.featured ? `Remove ${row.id} from the homepage` : `Show ${row.id} on the homepage`}
           aria-pressed={row.featured}
           onClick={() => onEdit({ featured: !row.featured })}
           className={cn(iconBtn, row.featured && "text-brand hover:text-brand")}
@@ -584,14 +599,53 @@ function DesignRow({
           <Star className={cn("size-4", row.featured && "fill-current")} aria-hidden="true" />
         </button>
         <div className="flex flex-col">
-          <button type="button" aria-label={`Naikkan ${row.id}`} disabled={index === 0} onClick={() => onMove(-1)} className={cn(iconBtn, "h-7")}>
+          <button type="button" aria-label={`Move ${row.id} up`} disabled={index === 0} onClick={() => onMove(-1)} className={cn(iconBtn, "h-7")}>
             <ArrowUp className="size-4" aria-hidden="true" />
           </button>
-          <button type="button" aria-label={`Turunkan ${row.id}`} disabled={last} onClick={() => onMove(1)} className={cn(iconBtn, "h-7")}>
+          <button type="button" aria-label={`Move ${row.id} down`} disabled={last} onClick={() => onMove(1)} className={cn(iconBtn, "h-7")}>
             <ArrowDown className="size-4" aria-hidden="true" />
           </button>
         </div>
       </div>
     </Reorder.Item>
+  );
+}
+
+function ImagePreview({ row, onClose }: { row: Row | null; onClose: () => void }) {
+  const img = row ? designImage(row.image, 1600) : null;
+  return (
+    <Dialog.Root open={row !== null} onOpenChange={(o) => !o && onClose()}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-[#0e0e0e]" />
+        <Dialog.Content
+          onClick={onClose}
+          className="fixed inset-0 z-50 flex cursor-zoom-out flex-col items-center justify-center gap-4 p-4 outline-none sm:p-10"
+        >
+          <Dialog.Title className="sr-only">{row ? `${row.id} — ${row.name}` : "Preview"}</Dialog.Title>
+          <Dialog.Description className="sr-only">Tap anywhere or press Esc to close.</Dialog.Description>
+          {img && (
+            <img
+              src={img.src}
+              srcSet={img.srcSet}
+              sizes="min(90vw, 80vh)"
+              alt={row?.name ?? ""}
+              className="max-h-[80dvh] w-auto max-w-full rounded-[3px] object-contain"
+            />
+          )}
+          {row && (
+            <p className="text-sm">
+              <span className="font-semibold">{row.name}</span>
+              <span className="ml-2 text-muted-foreground tabular-nums">{row.id}</span>
+            </p>
+          )}
+          <Dialog.Close
+            aria-label="Close"
+            className="absolute top-4 right-4 grid size-11 place-items-center rounded-[3px] text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <X className="size-5" aria-hidden="true" />
+          </Dialog.Close>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

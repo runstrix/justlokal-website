@@ -48,22 +48,22 @@ export function cleanText(raw: unknown): string {
 
 const ID = /^JL-\d{1,4}$/;
 
-/** Returns clean settings, or a Malay error message for the admin page. */
+/** Returns clean settings, or an error message for the admin page. */
 export function validateSettings(raw: unknown): CatalogSettings | string {
-  if (!raw || typeof raw !== "object") return "Data tidak sah.";
+  if (!raw || typeof raw !== "object") return "Invalid data.";
   const r = raw as Record<string, unknown>;
 
   const categories: string[] = [];
-  if (!Array.isArray(r.categories)) return "Senarai kategori tiada.";
+  if (!Array.isArray(r.categories)) return "The category list is missing.";
   for (const c of r.categories) {
     const name = cleanText(c);
     if (!name) continue;
-    if (categories.some((x) => x.toLowerCase() === name.toLowerCase())) return `Kategori "${name}" berulang.`;
-    if (name.toLowerCase() === "all") return 'Nama kategori "All" tidak dibenarkan.';
+    if (categories.some((x) => x.toLowerCase() === name.toLowerCase())) return `Category "${name}" is listed twice.`;
+    if (name.toLowerCase() === "all") return '"All" can\'t be used as a category name.';
     categories.push(name);
   }
-  if (categories.length === 0) return "Sekurang-kurangnya satu kategori diperlukan.";
-  if (categories.length > MAX_CATEGORIES) return `Maksimum ${MAX_CATEGORIES} kategori.`;
+  if (categories.length === 0) return "At least one category is needed.";
+  if (categories.length > MAX_CATEGORIES) return `At most ${MAX_CATEGORIES} categories.`;
 
   const order: string[] = [];
   if (Array.isArray(r.order)) {
@@ -80,7 +80,7 @@ export function validateSettings(raw: unknown): CatalogSettings | string {
       if (name) out.name = name;
       if (typeof d.category === "string") {
         const cat = categories.find((c) => c === cleanText(d.category));
-        if (!cat) return `${id}: kategori "${d.category}" tiada dalam senarai.`;
+        if (!cat) return `${id}: category "${d.category}" is not in the list.`;
         out.category = cat;
       }
       if (typeof d.featured === "boolean") out.featured = d.featured;
@@ -132,19 +132,19 @@ export default async function handler(req: Req, res: Res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
 
   const adminPassword = process.env.ADMIN_PASSWORD;
-  if (!adminPassword) return res.status(503).json({ error: "Belum disediakan: ADMIN_PASSWORD tiada di Vercel." });
+  if (!adminPassword) return res.status(503).json({ error: "Not set up yet: ADMIN_PASSWORD is missing in Vercel." });
 
   let body: { password?: unknown; settings?: unknown };
   try {
     body = (typeof req.body === "string" ? JSON.parse(req.body) : req.body) as typeof body;
   } catch {
-    return res.status(400).json({ error: "Data tidak sah." });
+    return res.status(400).json({ error: "Invalid data." });
   }
   if (!body || typeof body.password !== "string" || !safeEqual(body.password, adminPassword)) {
     await new Promise((r) => setTimeout(r, 1200)); // slow down guessing
-    return res.status(401).json({ error: "Kata laluan salah." });
+    return res.status(401).json({ error: "Wrong password." });
   }
-  if (!blobReady()) return res.status(503).json({ error: "Belum disediakan: Blob storage belum disambung di Vercel." });
+  if (!blobReady()) return res.status(503).json({ error: "Not set up yet: Blob storage is not connected in Vercel." });
 
   try {
     // Login step: hand back the latest saved settings (bypassing the cache).
@@ -161,6 +161,6 @@ export default async function handler(req: Req, res: Res) {
     return res.status(200).json({ ok: true, settings });
   } catch (err) {
     console.error("[catalog] save failed:", err);
-    return res.status(500).json({ error: "Gagal simpan. Sila cuba lagi." });
+    return res.status(500).json({ error: "Could not save. Please try again." });
   }
 }
