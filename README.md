@@ -133,3 +133,13 @@ For a static preview inside a sub-folder, build with hash routing:
 ```bash
 VITE_BASE=./ VITE_ROUTER=hash npm run build
 ```
+
+## Managing the gallery (/admin)
+
+The footer's **Admin** link opens `/admin`, where the owner can add, rename,
+reorder and delete categories, rename designs, move them between categories,
+pick homepage designs and change the display order. Edits are saved to Vercel
+Blob (`catalog/settings.json`) and applied on top of `src/data/lanyard-designs.ts`.
+
+Vercel setup (once): a Blob store connected to the project, and an
+`ADMIN_PASSWORD` environment variable. Redeploy after changing either.
