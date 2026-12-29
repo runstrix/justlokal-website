@@ -5,7 +5,7 @@
  */
 export const siteConfig = {
   name: "JustLokal",
-  url: "https://justlokal.com", // TODO: replace with the live domain once known (used for SEO/OG tags)
+  url: "https://justlokal.vercel.app", // live address (used for SEO / social-share tags)
   description:
     "Browse JustLokal's catalogue of custom lanyard designs — corporate, batik and minimalist templates ready to customise for your team or event.",
   tagline:
