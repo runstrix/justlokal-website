@@ -15,15 +15,17 @@
  *
  *  - `featured: true` shows the design in the homepage carousel.
  *  - The order of this list is the order shown on the website.
- *  - To add a new category, add it to `categories` below.
+ *  - Names, categories, homepage picks and order can also be changed
+ *    on the /admin page (saved in Vercel Blob, applied on top of this list).
  *
  *  NOTE: names, categories and featured picks are placeholders
  *  for the first draft — rename and re-sort freely.
  */
 
-export const categories = ["Corporate", "Batik", "Minimalist"] as const;
+/** Default categories. The owner can add / rename / reorder them on /admin. */
+export const categories: string[] = ["Corporate", "Batik", "Minimalist"];
 
-export type LanyardCategory = (typeof categories)[number];
+export type LanyardCategory = string;
 
 export interface LanyardDesign {
   /** Unique code shown to customers and sent in the WhatsApp message. */
