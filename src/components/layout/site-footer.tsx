@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, LockKeyhole } from "lucide-react";
 
 import { FacebookIcon, InstagramIcon, TikTokIcon, WhatsAppIcon } from "@/components/brand-icons";
 import { Logo } from "@/components/logo";
@@ -66,8 +66,16 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-14 border-t border-foreground/10 pt-6 text-xs text-muted-foreground sm:mt-16">
+        <div className="mt-14 flex items-center justify-between gap-4 border-t border-foreground/10 pt-6 text-xs text-muted-foreground sm:mt-16">
           <p>© {year} JustLokal. All rights reserved.</p>
+          <Link
+            to="/admin"
+            rel="nofollow"
+            className="-my-2 inline-flex h-9 items-center gap-1.5 rounded-[3px] px-2 -mr-2 font-semibold text-muted-foreground/70 outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <LockKeyhole className="size-3.5" aria-hidden="true" />
+            Admin
+          </Link>
         </div>
       </div>
     </footer>
